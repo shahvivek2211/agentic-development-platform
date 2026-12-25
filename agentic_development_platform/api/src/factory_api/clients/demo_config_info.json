@@ -1,0 +1,308 @@
+{
+ "llm_provider": {
+  "what": "Which AI service writes the drafts and decisions: Anthropic (Claude) or Azure OpenAI.",
+  "why": "The agent needs a language model to read each item and decide what to do.",
+  "how": "Every call to the model goes to this provider, using the matching model name, endpoint and key below.",
+  "impact": "Switching needs the other provider's key in .env (shown as Set / Missing). Without it, runs fail with an error until it is added."
+ },
+ "anthropic_model": {
+  "what": "The Claude model name, e.g. claude-sonnet-5-5.",
+  "why": "Anthropic hosts several models with different quality, speed and price.",
+  "how": "Sent with every request when the provider is anthropic. Ignored for azure_openai.",
+  "impact": "A larger model writes better but costs more and is slower. A wrong name makes every run fail."
+ },
+ "anthropic_api_key": {
+  "what": "The key for Anthropic's API (sk-ant-...).",
+  "why": "Anthropic accepts requests only with a valid key.",
+  "how": "Read from .env and sent with each request when the provider is anthropic. Never shown or sent to this page.",
+  "impact": "Only needed when the provider is anthropic. Change it in .env and restart the agent."
+ },
+ "llm_max_tokens": {
+  "what": "The most text the model may produce in one answer, counted in tokens (about 4 characters each).",
+  "why": "Limits cost and stops runaway answers.",
+  "how": "Sent as the output limit on every model call. On thinking models it includes the model's hidden reasoning.",
+  "impact": "Too low and long replies or plans are cut off and reported as errors; higher allows longer answers at higher cost."
+ },
+ "poll_interval_minutes": {
+  "what": "How often inbox-agent reads new email and Teams on her own.",
+  "why": "New requests should reach Agentic Development Platform > Triage without anyone pressing Run.",
+  "how": "The background timer runs one check every N minutes. A change applies at once, without a restart.",
+  "impact": "Shorter = items appear sooner but more Microsoft / HubSpot / model calls. Longer = fewer calls, slower triage."
+ },
+ "max_emails_per_run": {
+  "what": "The most new emails inbox-agent handles in one check.",
+  "why": "Caps model cost and run time if many emails arrive at once.",
+  "how": "New emails from all mailboxes and HubSpot inboxes are shared fairly, then cut to this number. The rest wait for the next check.",
+  "impact": "Too low on a busy day and triage lags behind; too high and one run can take long and cost more."
+ },
+ "log_level": {
+  "what": "How much detail inbox-agent writes to her log window.",
+  "why": "More detail helps when finding a problem; less keeps the log readable.",
+  "how": "Set when inbox-agent starts.",
+  "impact": "Needs a restart of inbox-agent. DEBUG can include email text in the log."
+ },
+ "outlook_enabled": {
+  "what": "Whether inbox-agent reads the Outlook mailboxes below.",
+  "why": "Lets you pause Outlook without touching HubSpot (or the other way round).",
+  "how": "When on, each check reads new mail through Microsoft Graph and sorts it. A reply is drafted only when you click Draft reply in Agentic Development Platform.",
+  "impact": "Off = Outlook mail is not read. Needs inbox-agent's Microsoft sign-in ('inbox-agent login' on your computer)."
+ },
+ "outlook_mailboxes": {
+  "what": "The Outlook mailboxes inbox-agent watches.",
+  "why": "inbox-agent reads only these mailboxes.",
+  "how": "Each check reads new mail from every mailbox listed; a draft you ask for is created in the same mailbox.",
+  "impact": "The signed-in account needs access to each mailbox (e.g. delegate access to support@). An inaccessible mailbox shows as an error in the run."
+ },
+ "outlook_lookback_minutes": {
+  "what": "How far back inbox-agent looks for mail she has not handled yet.",
+  "why": "Catches mail that arrived while inbox-agent was stopped.",
+  "how": "Each check reads mail received in this window and skips anything already handled.",
+  "impact": "Longer = catches up after a long stop, but scans more mail. Mail older than this is never read."
+ },
+ "outlook_draft_category": {
+  "what": "The Outlook category inbox-agent puts on an email once its reply draft is ready.",
+  "why": "Lets you see in Outlook which emails have a draft waiting.",
+  "how": "Added to the original email and to the draft. Blank = no category.",
+  "impact": "Renaming it doesn't change emails already tagged with the old name."
+ },
+ "teams_channels_enabled": {
+  "what": "Whether inbox-agent reads new posts in the Teams intake channels below.",
+  "why": "Lets the team post asks in one channel instead of emailing.",
+  "how": "Each check reads new top-level posts; product work is pushed to Agentic Development Platform > Triage, the rest is ignored.",
+  "impact": "Needs ChannelMessage.Read.All (admin consent). After turning it on, run 'inbox-agent login' once more."
+ },
+ "teams_intake_channels": {
+  "what": "The Teams channels inbox-agent reads, written as teamId/channelId.",
+  "why": "inbox-agent must know exactly which channels hold requests.",
+  "how": "Copy the IDs from the channel's link in Teams (see agents/docs/SETUP_LOCAL.md).",
+  "impact": "Blank or a wrong ID = nothing is read from channels."
+ },
+ "teams_chats_enabled": {
+  "what": "Whether inbox-agent reads your 1:1 and group chats.",
+  "why": "Many asks arrive in chats, not in a channel.",
+  "how": "New messages of each chat are read together as one conversation; only product work is pushed to Triage, everything else is ignored.",
+  "impact": "The noisiest source: more model usage. Needs Chat.Read; run 'inbox-agent login' once more after turning it on."
+ },
+ "meetings_enabled": {
+  "what": "Whether inbox-agent turns Teams meeting transcripts into requests.",
+  "why": "Many asks are made in meetings; this captures them without anyone writing them down.",
+  "how": "Each check reads transcripts of recent meetings organized by the people below and lists every product ask as a separate request in Triage.",
+  "impact": "Needs transcription turned on in the meetings and OnlineMeetingTranscript.Read.All. Run 'inbox-agent login' once more after turning it on."
+ },
+ "meetings_organizers": {
+  "what": "Whose meetings inbox-agent reads.",
+  "why": "Limits inbox-agent to meetings where product asks are discussed.",
+  "how": "inbox-agent reads transcripts of meetings organized by these people only.",
+  "impact": "Blank = no meetings are read, even when the switch is on."
+ },
+ "excel_enabled": {
+  "what": "Whether inbox-agent reads requests from a table in a shared Excel workbook.",
+  "why": "Some teams keep a request list in Excel; inbox-agent takes it from there.",
+  "how": "Each check reads every row of the table; each new or changed row is sorted and pushed to Triage.",
+  "impact": "Editing a row's title or description later creates a new item. Needs Files.Read.All; run 'inbox-agent login' once more."
+ },
+ "factory_push_enabled": {
+  "what": "Whether inbox-agent sends each request and email she reads to Agentic Development Platform for triage.",
+  "why": "Agentic Development Platform is where a person reviews every request before analyst-agent works on it.",
+  "how": "After sorting, each item is pushed to Agentic Development Platform > Triage. If Agentic Development Platform is down, the item waits and is pushed on the next run.",
+  "impact": "Off = items stay in inbox-agent's store only ('inbox-agent items') and nobody sees them in Agentic Development Platform."
+ },
+ "factory_url": {
+  "what": "The address of the Agentic Development Platform API, e.g. http://localhost:8100.",
+  "why": "inbox-agent pushes requests and emails there.",
+  "how": "Set by 'dev.ps1 up' on your computer and by the Azure deployment.",
+  "impact": "A wrong address means items wait in inbox-agent and Triage stays empty. Edit .env and restart inbox-agent."
+ },
+ "factory_intake_api_key": {
+  "what": "The key inbox-agent sends when pushing to Agentic Development Platform (FACTORY_INTAKE_API_KEY).",
+  "why": "Only inbox-agent may add requests to Agentic Development Platform's triage list.",
+  "how": "Sent as X-API-Key on every push. 'dev.ps1 up' sets the same value for inbox-agent and Agentic Development Platform; on Azure it comes from Key Vault.",
+  "impact": "If it doesn't match Agentic Development Platform's key, every push fails and items wait in inbox-agent."
+ },
+ "hubspot_enabled": {
+  "what": "Whether inbox-agent reads HubSpot conversations.",
+  "why": "Lets you pause HubSpot without touching Outlook.",
+  "how": "When on, each check reads new messages in the HubSpot inboxes below. A draft you ask for is posted as an internal comment on the thread.",
+  "impact": "Off = HubSpot is not read. Needs the HubSpot Private App token in .env."
+ },
+ "hubspot_inbox_ids": {
+  "what": "Which HubSpot Conversations inboxes inbox-agent reads.",
+  "why": "Keeps inbox-agent out of inboxes she should not answer.",
+  "how": "Only threads in these inboxes are read. Blank = every inbox the token can see.",
+  "impact": "A wrong ID means that inbox is silently not read."
+ },
+ "hubspot_access_token": {
+  "what": "The token of the HubSpot Private App (pat-...).",
+  "why": "HubSpot accepts API calls only with a valid token.",
+  "how": "Read from .env for every HubSpot call (conversations, CRM lookups, sending). Never shown or sent to this page.",
+  "impact": "Missing = HubSpot reading and CRM details fail. Change it in .env and restart inbox-agent."
+ },
+ "store_backend": {
+  "what": "Where the agent keeps its work: sqlite (a file on this computer) or azure_table (Azure Table Storage).",
+  "why": "Items read, drafts, requests, settings saved on this page and 'already read' markers must survive restarts.",
+  "how": "All reads and writes of the agent's state go here, including the values saved on this page.",
+  "impact": "Switching starts with an empty store (nothing is copied). Edit .env and restart."
+ },
+ "api_key": {
+  "what": "The key Agentic Development Platform sends with every call to this agent.",
+  "why": "Stops anyone else on the network from approving drafts or changing settings.",
+  "how": "Checked on every API call. On your computer 'dev.ps1 up' sets the same key for all services; on Azure it comes from Key Vault.",
+  "impact": "If it doesn't match Agentic Development Platform's key, every page shows the agent as not reachable."
+ },
+ "ana_poll_interval_minutes": {
+  "what": "How often analyst-agent works on requests sent to her from Agentic Development Platform.",
+  "why": "Requests you send to analyst-agent should become plans without anyone pressing Run.",
+  "how": "The background timer runs one check every N minutes. A change applies at once, without a restart.",
+  "impact": "Shorter = faster plans, more model calls. Longer = fewer calls, slower plans."
+ },
+ "ana_max_loop_steps": {
+  "what": "How many research steps analyst-agent may take while building one plan (e.g. search the repo, read a file, check tickets).",
+  "why": "Stops a plan from looping forever and keeps cost predictable.",
+  "how": "Each step is one tool call; when the limit is reached analyst-agent must finish the plan with what she has.",
+  "impact": "Higher = more thorough plans, more model usage. Lower = faster, but plans may miss context."
+ },
+ "ana_product_repo_path": {
+  "what": "A local copy (git clone) of the Product code.",
+  "why": "analyst-agent reads the code to see what exists today and where a change belongs.",
+  "how": "Searched and read (never changed) while building plans, impact notes and bug reports.",
+  "impact": "Blank = plans are written without looking at the code. Keep the clone up to date (git pull) or analyst-agent works from old code."
+ },
+ "ana_workitems_provider": {
+  "what": "Where analyst-agent creates tickets after you approve a plan.",
+  "why": "Lets you try analyst-agent without touching Azure DevOps first.",
+  "how": "local = tickets are saved as files in data/ana_workitems (if the org, project and token are set, Epics and ticket history are read from Azure DevOps, but nothing is written there). azure_devops = tickets are created in Azure DevOps.",
+  "impact": "Tickets are only ever created when you approve a plan, in either mode. azure_devops needs the org, project and token."
+ },
+ "ana_ado_project": {
+  "what": "The Azure DevOps project for Product.",
+  "why": "Tickets and Epics live in a project.",
+  "how": "analyst-agent reads Epic titles (for the [EPIC-CODE] prefix) and existing tickets here, and creates tickets here.",
+  "impact": "A wrong project means wrong Epic codes and tickets in the wrong place."
+ },
+ "ana_ado_type_story_bug": {
+  "what": "The Azure DevOps work item type analyst-agent uses for bugs found before QA completed the item (filed under that item) (default: Story Bug).",
+  "why": "Your process names its types; analyst-agent must use exactly the same name.",
+  "how": "Used as the type when analyst-agent creates a ticket for bugs found before QA completed the item (filed under that item), after you approve the plan.",
+  "impact": "A name that doesn't exist in your Azure DevOps project makes ticket creation fail on approve."
+ },
+ "ana_duplicate_threshold": {
+  "what": "How similar a new ticket's title must be to an existing one for analyst-agent to treat it as a duplicate (0 to 1).",
+  "why": "Avoids creating the same ticket twice.",
+  "how": "On approve, each planned ticket is compared with existing ones; at or above this score analyst-agent links to the existing ticket instead of creating a new one.",
+  "impact": "Lower = more tickets linked (risk: real new work is not created). Higher = more new tickets (risk: duplicates)."
+ },
+ "ana_ado_pat": {
+  "what": "An Azure DevOps personal access token with Work Items (Read & write). This is analyst-agent's only sign-in.",
+  "why": "Azure DevOps accepts API calls only with a valid token; with a token analyst-agent needs no Microsoft login.",
+  "how": "Read from .env for every Azure DevOps call. Never shown or sent to this page.",
+  "impact": "Missing = analyst-agent keeps tickets as local files and can't read Epics. Tokens expire: renew it in .env and restart analyst-agent."
+ },
+ "dry_run": {
+  "what": "A test switch: inbox-agent reads and sorts email and Teams, but stores and pushes nothing.",
+  "why": "Lets you check how inbox-agent sorts items (e.g. after changing prompts/triage.md) without filling the Triage list.",
+  "how": "Each suggestion (request + type, message or ignore) goes to inbox-agent's log only. Nothing is pushed or marked as read, and 'Draft reply' is refused.",
+  "impact": "Because nothing is marked as read, the same items are read again on every run, which costs model usage. Turn it off for normal work."
+ },
+ "dry_run_iris": {
+  "what": "A test switch: inbox-agent reads and sorts email and Teams, but stores and pushes nothing.",
+  "why": "Lets you check how inbox-agent sorts items (e.g. after changing prompts/triage.md) without filling the Triage list.",
+  "how": "Each suggestion (request + type, message or ignore) goes to inbox-agent's log only. Nothing is pushed or marked as read, and 'Draft reply' is refused.",
+  "impact": "Because nothing is marked as read, the same items are read again on every run, which costs model usage. Turn it off for normal work."
+ },
+ "dry_run_ana": {
+  "what": "A test switch for analyst-agent only: she still writes plans for the requests you send her, but nothing goes out.",
+  "why": "Lets you try analyst-agent (new prompts, new knowledge) safely.",
+  "how": "Hand-offs to testing-agent / coding-agent are not delivered and approving a plan is refused, so no tickets are created.",
+  "impact": "Plans can't be approved while it is on. inbox-agent is not affected."
+ },
+ "ana_reference_clones_dir": {
+  "what": "A folder holding read-only clones of our own (internal) apps analyst-agent may learn from, one subfolder per app.",
+  "why": "For 'build it like app X' requests where we have X's code, analyst-agent studies how X does it.",
+  "how": "Only subfolders named in 'Allowed reference apps' are read, and never changed. Keep the clones pulled.",
+  "impact": "Blank = no internal app can be picked in 'Log a request'; external apps (a link) still work."
+ },
+ "ana_allowed_apps": {
+  "what": "The subfolders of the reference clones folder that analyst-agent may read. These are the internal apps offered in the 'Log a request' dropdown.",
+  "why": "Clean-room rule: analyst-agent may only study apps you have cleared.",
+  "how": "Any other subfolder is refused, even if a request names it. A name finds its folder ignoring case, and spaces, '-' and '_' count as the same. A name without a clone is not offered.",
+  "impact": "Blank = no internal app can be picked; reference asks can only point at an external app's link."
+ },
+ "ana_max_questions": {
+  "what": "The most questions analyst-agent asks in one go. She asks everything she needs at once, most important first.",
+  "why": "Answering one batch is faster than a new question after every answer or rework.",
+  "how": "Questions beyond this number are not asked: analyst-agent makes a reasonable assumption for each and lists it in the plan.",
+  "impact": "Higher = fewer assumptions, more for you to answer. Lower = quicker to answer, more assumptions to check."
+ },
+ "ana_question_rounds": {
+  "what": "How many times analyst-agent may stop a request to ask questions, counted over its whole life (rework included).",
+  "why": "Stops analyst-agent from coming back with different questions after every rework.",
+  "how": "Once the rounds are used up, analyst-agent may not ask again: she plans with your answers and lists what she assumed.",
+  "impact": "Higher = analyst-agent can ask follow-up questions. 0 = she never asks and always assumes. To correct an assumption, say so in your Rework comment."
+ },
+ "allowed_sender_domains": {
+  "what": "Only emails from these domains reach inbox-agent (and Excel rows whose requester email is at one of them).",
+  "why": "Requests from other domains should not reach Triage, use the model or get a reply draft.",
+  "how": "Before sorting, inbox-agent checks the sender's address: the part after @ must match a domain here exactly (no subdomains, no look-alikes such as example.com.co). Others are marked read and counted as blocked; they are never sorted, stored, pushed or drafted. Teams posts and meeting transcripts have no sender address and are not filtered.",
+  "impact": "A missing domain means its emails never show up in Triage. Leave it blank to switch the filter off (all senders)."
+ },
+ "dita_poll_interval_minutes": {
+  "what": "How often data-agent works on the requests Agentic Development Platform sent her.",
+  "why": "A request you send to data-agent should turn into findings or a reviewed script without anyone pressing Run.",
+  "how": "The background timer runs one check every N minutes. A change applies at once, without a restart.",
+  "impact": "Shorter = faster results, more model calls and more load on the databases she reads. Longer = the opposite."
+ },
+ "dita_max_items_per_run": {
+  "what": "The most open requests data-agent works on in one check.",
+  "why": "Investigating uses the model and the databases; this caps cost and run time.",
+  "how": "data-agent takes up to this many requests per check; the rest wait for the next check.",
+  "impact": "Too low and requests queue up; too high and one run can take long and cost more."
+ },
+ "dita_max_loop_steps": {
+  "what": "How many steps data-agent may take while investigating one request (look at a schema, run a query, test in the sandbox).",
+  "why": "Stops an investigation from looping forever and keeps cost and database load predictable.",
+  "how": "Each step is one tool call; at the limit data-agent must finish with what she has.",
+  "impact": "Higher = more thorough, more model usage and more queries. Lower = faster, but she may miss context."
+ },
+ "dita_max_questions": {
+  "what": "The most questions data-agent asks in one go. She asks everything she needs at once, most important first.",
+  "why": "Answering one batch is faster than a new question after every answer.",
+  "how": "Questions beyond this number are not asked: data-agent makes an assumption for each and lists it for the reviewer.",
+  "impact": "Higher = fewer assumptions, more for you to answer. Lower = quicker to answer, more assumptions to check."
+ },
+ "dita_question_rounds": {
+  "what": "How many times data-agent may come back with questions on one request.",
+  "why": "Keeps people from being asked again and again.",
+  "how": "After this many rounds she stops asking and writes down her assumptions.",
+  "impact": "Higher = more back-and-forth. 1 is the recommended value."
+ },
+ "dita_report_bugs_to_factory": {
+  "what": "When data-agent finds that the cause is a bug in the application code (not the data), she reports it to Agentic Development Platform Triage.",
+  "why": "A person then decides whether to send it to analyst-agent. data-agent never contacts analyst-agent herself.",
+  "how": "She pushes one item to Triage (FACTORY_URL and FACTORY_INTAKE_API_KEY in .env) and marks her request as bug reported.",
+  "impact": "Off = the finding stays on her request and nobody is told. Nothing else changes."
+ },
+ "dita_max_rows": {
+  "what": "The most rows a query may return to the model.",
+  "why": "Limits how much data (even masked) the model sees, and keeps answers small.",
+  "how": "Every query data-agent runs is cut to this many rows.",
+  "impact": "Higher = more data in the model's context. Lower = less context. It never changes what a script does."
+ },
+ "dita_query_timeout_seconds": {
+  "what": "How long one query may run before it is cancelled.",
+  "why": "Protects your databases from a slow or heavy query.",
+  "how": "Set on the read-only and sandbox connections for every statement.",
+  "impact": "Lower = safer for busy databases, but big tables may time out. Higher = the opposite."
+ },
+ "dita_databases": {
+  "what": "The databases data-agent knows, e.g. product, reporting_store, data_warehouse.",
+  "why": "She can only investigate and draft scripts for databases that are listed.",
+  "how": "Each name needs DITA_DB_<NAME>_READ_URL (and a sandbox URL) in .env. Agentic Development Platform's Triage 'Send to data-agent' offers these names.",
+  "impact": "Adding or removing one is a deployment change: edit .env or Key Vault and restart data-agent."
+ },
+ "dita_masked_columns": {
+  "what": "A column whose name contains one of these words is shown to the model as [masked].",
+  "why": "Keeps personal data (emails, phone numbers, salaries ...) away from the model.",
+  "how": "Applied to every row a tool returns, before the model sees it.",
+  "impact": "Removing a word would expose that data to the model, so it is edited in .env only."
+ }
+}

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Blocks a commit that adds a file more than 7 folders below the repo root (see AGENTS.md).
+# Turned on by: git config core.hooksPath .githooks   (scripts\dev.ps1 setup does this once the folder is a git repo)
+for py in python python3 py; do
+    if command -v "$py" >/dev/null 2>&1; then
+        exec "$py" scripts/check_depth.py --staged
+    fi
+done
+echo "pre-commit: Python not found, folder depth not checked."
+exit 0

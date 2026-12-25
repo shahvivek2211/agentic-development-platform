@@ -1,0 +1,10 @@
+.env
+data/
+.venv/
+.git/
+tests/
+infra/
+docs/
+__pycache__/
+.pytest_cache/
+.azure/

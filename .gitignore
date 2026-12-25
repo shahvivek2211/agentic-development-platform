@@ -1,0 +1,31 @@
+# secrets and local state
+.env
+.env.local
+.dev-pids
+data/
+*.db
+msal_token_cache.json
+.azure/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Next.js
+node_modules/
+.next/
+*.tsbuildinfo
+
+# editors
+.vscode/
+.idea/
+
+# Local screenshots and exports
+Outputs/

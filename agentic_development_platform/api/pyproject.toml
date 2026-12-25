@@ -1,0 +1,44 @@
+[project]
+name = "agentic-development-platform-api"
+version = "0.1.0"
+description = "Agentic Development Platform platform API: one queue, request list, run log and KPIs for the agents (analyst-agent, inbox-agent, more later)."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.165",
+  "uvicorn[standard]>=0.54",
+  "httpx>=0.28",
+  "pydantic>=2.14",
+  "pydantic-settings>=2.16",
+  "sqlalchemy>=2.1",
+  "python-multipart>=0.0.20",  # file uploads (attachments)
+  "azure-storage-blob>=12.19",  # attachments on Azure (Blob container)
+  "azure-identity>=1.17",  # managed identity for the Blob container
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9.2", "ruff>=0.17", "httpx2>=2.16"]  # httpx2: what starlette.testclient now expects
+postgres = ["psycopg[binary]>=3.3"]
+
+[build-system]
+requires = ["setuptools>=84"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+factory_api = ["clients/*.json"]  # demo settings tooltips
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501", "B008", "E701", "E702", "E731"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/factory_api/services/kpis.py" = ["B023"]  # helper closures are called inside the same loop iteration

@@ -1,0 +1,17 @@
+name: Agents (inbox-agent + analyst-agent)
+on:
+  push:
+    paths: ["agents/**", ".github/workflows/agents.yml"]
+  pull_request:
+    paths: ["agents/**", ".github/workflows/agents.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: agents } }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.14" }
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests
+      - run: pytest -q

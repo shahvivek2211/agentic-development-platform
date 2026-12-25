@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/* Design tokens from the Agentic Development Platform prototype (Material 3 style, green primary).
+   Moved here from tailwind.config.ts as part of the Tailwind CSS v4 upgrade. */
+@theme {
+  --color-primary: #386a20;
+  --color-primary-container: #b8f397;
+  --color-on-primary-container: #042100;
+  --color-secondary-container: #d7e8cd;
+  --color-on-secondary-container: #121f0e;
+  --color-tertiary: #386666;
+  --color-tertiary-container: #bbebeb;
+  --color-on-tertiary-container: #002020;
+  --color-surface: #ffffff;
+  --color-surface-variant: #f1f1f1;
+  --color-rail: #f5f5f5;
+  --color-outline: #757575;
+  --color-outline-variant: #d6d6d6;
+  --color-divider: #e3e3e3;
+  --color-on-surface: #1c1c1c;
+  --color-on-surface-variant: #4b4b4b;
+  --color-error: #b3261e;
+  --color-error-container: #f9dedc;
+  --color-on-error-container: #410e0b;
+  /* Added for the dark theme: text on filled colours, the page behind cards, inverse (snackbar/tooltip), warnings. */
+  --color-background: #ffffff;
+  --color-on-primary: #ffffff;
+  --color-on-tertiary: #ffffff;
+  --color-on-error: #ffffff;
+  --color-inverse-surface: #303030;
+  --color-inverse-on-surface: #f2f2f2;
+  --color-inverse-primary: #9dd67d;
+  --color-warn: #7c5800;
+  --color-border-default: #e5e7eb;
+  --color-placeholder: #9ca3af;
+
+  --font-sans: Roboto, system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
+
+  --shadow-menu: 0 2px 6px rgba(0, 0, 0, 0.15), 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-fab: 0 1px 3px rgba(0, 0, 0, 0.2);
+
+  /* v3 compatibility: keep the v3 sizes for the "-sm" steps and the bare ring,
+     so existing class names render exactly as before the upgrade. */
+  --radius-sm: 0.125rem;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --blur-sm: 4px;
+  --default-ring-width: 3px;
+  --default-ring-color: rgb(59 130 246 / 0.5);
+}
+
+/* v3 compatibility: v4 changed the default border color to currentcolor and the
+   placeholder color to a translucent text color. Keep the v3 look. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border-default);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-placeholder);
+  }
+}
+
+body { margin: 0; background: var(--color-background); color: var(--color-on-surface); font-family: Roboto, system-ui, sans-serif; }
+button { font-family: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+/* Dark theme. <html data-theme="dark"> is set before paint (lib/theme.ts): from the profile menu choice, or the
+   computer's setting when the choice is "System". Every colour utility reads these variables, so pages need no
+   dark: classes. Material 3 dark roles for the same green seed. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary: #9dd67d;
+  --color-on-primary: #0a3900;
+  --color-primary-container: #20510a;
+  --color-on-primary-container: #b8f397;
+  --color-secondary-container: #3a4b33;
+  --color-on-secondary-container: #d7e8cd;
+  --color-tertiary: #a0cfcf;
+  --color-on-tertiary: #003737;
+  --color-tertiary-container: #1e4e4e;
+  --color-on-tertiary-container: #bbebeb;
+  --color-background: #121411;
+  --color-surface: #1b1e19;
+  --color-surface-variant: #262a23;
+  --color-rail: #171a15;
+  --color-outline: #8d9286;
+  --color-outline-variant: #42473e;
+  --color-divider: #33382f;
+  --color-on-surface: #e3e3dc;
+  --color-on-surface-variant: #c2c8b9;
+  --color-error: #ffb4ab;
+  --color-on-error: #690005;
+  --color-error-container: #93000a;
+  --color-on-error-container: #ffdad6;
+  --color-inverse-surface: #e3e3dc;
+  --color-inverse-on-surface: #2f312d;
+  --color-inverse-primary: #386a20;
+  --color-warn: #f0bf48;
+  --color-border-default: #33382f;
+  --color-placeholder: #8d9286;
+  --shadow-menu: 0 2px 6px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-fab: 0 1px 3px rgba(0, 0, 0, 0.6);
+}

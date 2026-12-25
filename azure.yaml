@@ -1,0 +1,39 @@
+# Azure Developer CLI (azd) project. Run `azd up` from the repo root.
+# Five Container Apps in one environment: inbox-agent, analyst-agent and data-agent (agents/), Agentic Development Platform API and web (agentic_development_platform/).
+name: agentic-development-platform
+infra:
+  provider: bicep
+  path: infra
+services:
+  iris:
+    project: ./agents
+    language: python
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+  ana:
+    # Same image as inbox-agent; the Container App runs `analyst-agent serve` instead (see infra/main.bicep).
+    project: ./agents
+    language: python
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+  dita:
+    # Same image as inbox-agent; the Container App runs `data-agent serve` instead (see infra/main.bicep).
+    project: ./agents
+    language: python
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+  factory-api:
+    project: ./agentic_development_platform/api
+    language: python
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+  factory-web:
+    project: ./agentic_development_platform/web
+    language: js
+    host: containerapp
+    docker:
+      path: ./Dockerfile

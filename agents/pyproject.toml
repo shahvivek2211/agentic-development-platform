@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=84", "wheel>=0.48"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "platform-agents"
+version = "0.1.0"
+description = "Platform agents: inbox-agent (inbox: drafts replies, sends only after approval), analyst-agent (analyst: requests -> reviewed plans -> tickets) and data-agent (data engineer: data asks -> reviewed SQL -> applied only after approval)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.28",
+    "msal>=1.39",
+    "pydantic>=2.14",
+    "pydantic-settings>=2.16",
+    "typer>=0.29",
+    "rich>=15.0",
+    "anthropic>=2.14",
+    "openai>=3.60",
+    "fastapi>=0.165",
+    "uvicorn[standard]>=0.54",
+    "apscheduler>=3.11,<4",
+    "azure-data-tables>=12.7",
+    "azure-identity>=1.27",
+    "python-dotenv>=1.0",
+    # Files a person attaches to a request (analyst-agent reads pdf, docx and xlsx; the API takes uploads with python-multipart).
+    "pypdf>=5.0",
+    "python-docx>=1.1",
+    "openpyxl>=3.1",
+    "python-multipart>=0.0.20",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9.2", "respx>=0.23", "ruff>=0.17"]
+# Database drivers for data-agent. SQLite needs none. SQL Server also needs the Microsoft ODBC driver on the machine.
+postgres = ["psycopg[binary]>=3.2"]
+sqlserver = ["pyodbc>=5.2"]
+
+[project.scripts]
+inbox-agent = "inbox_agent.cli:app"
+analyst-agent = "analyst_agent.cli:app"
+data-agent = "data_agent.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 150
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["UP017", "B008", "B904", "UP042"]

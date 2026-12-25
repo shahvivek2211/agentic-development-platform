@@ -1,0 +1,72 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environmentName": {
+      "value": "${AZURE_ENV_NAME}"
+    },
+    "location": {
+      "value": "${AZURE_LOCATION}"
+    },
+    "llmProvider": {
+      "value": "${LLM_PROVIDER=anthropic}"
+    },
+    "anthropicModel": {
+      "value": "${ANTHROPIC_MODEL=claude-sonnet-5-5}"
+    },
+    "azureOpenAiEndpoint": {
+      "value": "${AZURE_OPENAI_ENDPOINT=}"
+    },
+    "azureOpenAiDeployment": {
+      "value": "${AZURE_OPENAI_DEPLOYMENT=}"
+    },
+    "msTenantId": {
+      "value": "${MS_TENANT_ID}"
+    },
+    "msClientId": {
+      "value": "${MS_CLIENT_ID}"
+    },
+    "outlookMailboxes": {
+      "value": "${OUTLOOK_MAILBOXES}"
+    },
+    "hubspotInboxIds": {
+      "value": "${HUBSPOT_INBOX_IDS=}"
+    },
+    "hubspotSenderActorId": {
+      "value": "${HUBSPOT_SENDER_ACTOR_ID=}"
+    },
+    "pollIntervalMinutes": {
+      "value": "${POLL_INTERVAL_MINUTES=5}"
+    },
+    "teamsIntakeChannels": {
+      "value": "${TEAMS_INTAKE_CHANNELS=}"
+    },
+    "teamsChatsUser": {
+      "value": "${TEAMS_CHATS_USER=}"
+    },
+    "meetingsOrganizers": {
+      "value": "${MEETINGS_ORGANIZERS=}"
+    },
+    "anaWorkitemsProvider": {
+      "value": "${ANA_WORKITEMS_PROVIDER=local}"
+    },
+    "anaAdoOrgUrl": {
+      "value": "${ANA_ADO_ORG_URL=}"
+    },
+    "anaAdoProject": {
+      "value": "${ANA_ADO_PROJECT=}"
+    },
+    "irisImage": {
+      "value": "${SERVICE_IRIS_IMAGE_NAME=mcr.microsoft.com/azuredocs/containerapps-helloworld:latest}"
+    },
+    "anaImage": {
+      "value": "${SERVICE_ANA_IMAGE_NAME=mcr.microsoft.com/azuredocs/containerapps-helloworld:latest}"
+    },
+    "factoryApiImage": {
+      "value": "${SERVICE_FACTORY_API_IMAGE_NAME=mcr.microsoft.com/azuredocs/containerapps-helloworld:latest}"
+    },
+    "factoryWebImage": {
+      "value": "${SERVICE_FACTORY_WEB_IMAGE_NAME=mcr.microsoft.com/azuredocs/containerapps-helloworld:latest}"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+# Local demo: docker compose up --build  ->  http://localhost:3000  (password: demo)
+services:
+  api:
+    build: ./api
+    environment:
+      FACTORY_MODE: demo
+      FACTORY_API_KEY: dev-key
+    ports: ["8100:8100"]
+  web:
+    build: ./web
+    environment:
+      FACTORY_API_URL: http://api:8100
+      FACTORY_API_KEY: dev-key
+      FACTORY_WEB_PASSWORD: demo
+      SESSION_SECRET: local-dev-secret-change-me
+    ports: ["3000:3000"]
+    depends_on: [api]
